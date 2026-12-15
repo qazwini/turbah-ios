@@ -1,1 +1,6 @@
 .DS_Store
+xcuserdata/
+DerivedData/
+.build/
+buildServer.json
+.claude/settings.local.json
