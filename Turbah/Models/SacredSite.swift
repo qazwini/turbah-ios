@@ -39,11 +39,11 @@ nonisolated enum SacredSite: String, CaseIterable, Identifiable, Sendable {
         case .kaaba:          "Ka'ba"
         case .prophetsMosque: "Masjid al-Nabawi"
         case .aqsa:           "Masjid al-Aqsa"
-        case .baqi:           "Al-Baqi'"
+        case .baqi:           "Baqi'"
         case .imamAli:        "Imam Ali Shrine"
         case .imamHussain:    "Imam Hussain Shrine"
         case .imamRidha:      "Imam al-Ridha Shrine"
-        case .askariyain:     "Al-Askariyain Shrine"
+        case .askariyain:     "Askariyain Shrine"
         case .masuma:         "Sayyida Ma'suma Shrine"
         case .zainab:         "Sayyida Zainab Shrine"
         }
