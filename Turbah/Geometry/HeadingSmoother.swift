@@ -13,15 +13,18 @@ nonisolated struct HeadingSmoother: Equatable, Sendable {
     private(set) var value: Double?
 
     /// Feeds a new raw heading (any range) and returns the updated smoothed heading.
+    ///
+    /// - Parameter smooths: Pass `false` for a heading that is already smooth (gyro-fused): it's
+    ///   then only unwrapped, so it adds no lag.
     @discardableResult
-    mutating func update(with heading: Double) -> Double {
+    mutating func update(with heading: Double, smooths: Bool = true) -> Double {
         guard let current = value else {
             let initial = AngleMath.normalized(heading)
             value = initial
             return initial
         }
         let delta = AngleMath.signedDifference(from: current, to: heading)
-        let next = current + delta * Self.gain(for: delta)
+        let next = current + delta * (smooths ? Self.gain(for: delta) : 1)
         value = next
         return next
     }

@@ -14,16 +14,22 @@ struct CompassStage: View, Animatable {
 
     let targetBearing: Double?
     let isAligned: Bool
+    let site: SacredSite
     let readout: CompassReadout
     /// Seconds for ambient motion in the shader.
     let time: TimeInterval
     /// Seconds since alignment, or negative for no ripple.
     let rippleAge: TimeInterval
     let rippleStyle: RippleStyle
-    /// Side of the square the shader field is drawn in.
-    let fieldSize: CGFloat
+    /// The area the shader field should cover, in global coordinates (the whole screen).
+    let canvas: CGRect
 
-    @State private var dialRadius: CGFloat = 150
+    /// The stage's own frame in global coordinates; its centre is the dial's centre.
+    @State private var stageFrame: CGRect = .zero
+
+    private var dialRadius: CGFloat {
+        min(stageFrame.width, stageFrame.height) / 2
+    }
 
     var animatableData: AnimatablePair<Double, Double> {
         get { AnimatablePair(heading, proximity) }
@@ -39,9 +45,15 @@ struct CompassStage: View, Animatable {
             targetBearing: targetBearing,
             // Derived from the interpolated heading so the arc tracks the dial exactly.
             turnOffset: targetBearing.map { AngleMath.signedDifference(from: heading, to: $0) },
-            isAligned: isAligned
+            isAligned: isAligned,
+            site: site
         )
-        .overlay { readout }
+        .overlay {
+            // Keep the readout inside the dial's inner ring, so long site names wrap instead of
+            // running over the tick marks.
+            readout
+                .frame(maxWidth: dialRadius * 2 * DialMetrics.innerRing * 0.92)
+        }
         .scaleEffect(rippleStyle.thumpsDial ? Self.thump(at: rippleAge) : 1)
         .layerEffect(
             ShaderLibrary.rippleLayer(
@@ -58,26 +70,32 @@ struct CompassStage: View, Animatable {
             // offscreen layer.
             isEnabled: rippleStyle != .none
         )
-        .onGeometryChange(for: CGFloat.self) { proxy in
-            min(proxy.size.width, proxy.size.height) / 2
-        } action: { radius in
-            dialRadius = radius
+        .onGeometryChange(for: CGRect.self) { proxy in
+            proxy.frame(in: .global)
+        } action: { frame in
+            stageFrame = frame
         }
-        // The field is drawn as an oversized square centred on the dial, so the shader's centre
-        // is the dial's centre by construction. It's clipped to the screen, so only visible
-        // pixels are shaded.
+        // The field is drawn exactly the size of the screen and shifted from the stage onto it,
+        // with the dial's centre passed in. Shading costs per pixel, so this matters: the old
+        // oversized square (twice the screen's diagonal) shaded about seven times as many pixels
+        // as the screen has, every frame.
+        //
+        // If the stage is mid-animation and `stageFrame` already holds its final value, the
+        // field's edges are off by the difference for a moment, but the dial's centre is still
+        // exact (the offset and the centre move by the same amount), and the edges are black.
         .background {
             CompassBackground(
                 heading: heading,
                 proximity: proximity,
                 targetBearing: targetBearing,
-                dialCenter: CGPoint(x: fieldSize / 2, y: fieldSize / 2),
+                dialCenter: CGPoint(x: stageFrame.midX - canvas.minX, y: stageFrame.midY - canvas.minY),
                 dialRadius: dialRadius,
                 time: time,
                 rippleAge: rippleAge,
                 rippleStyle: rippleStyle
             )
-            .frame(width: fieldSize, height: fieldSize)
+            .frame(width: canvas.width, height: canvas.height)
+            .offset(x: canvas.midX - stageFrame.midX, y: canvas.midY - stageFrame.midY)
             .allowsHitTesting(false)
         }
     }

@@ -12,6 +12,8 @@ struct CompassDial: View {
     /// Shortest signed turn to the target, in degrees.
     let turnOffset: Double?
     let isAligned: Bool
+    /// The site being faced; picks the target marker's glyph.
+    let site: SacredSite
 
     @State private var radius: CGFloat = 150
 
@@ -28,7 +30,7 @@ struct CompassDial: View {
             LubberLine(isAligned: isAligned, radius: radius)
 
             if let targetBearing {
-                TargetMarker(isAligned: isAligned, radius: radius)
+                TargetMarker(site: site, isAligned: isAligned, radius: radius)
                     // Unwrapped on purpose: `targetBearing - heading` stays continuous as the
                     // heading moves, so the marker never animates the long way around.
                     .rotationEffect(.degrees(targetBearing - heading))
@@ -46,7 +48,7 @@ struct CompassDial: View {
 }
 
 /// Proportions of the dial, as fractions of its radius.
-private enum DialMetrics {
+enum DialMetrics {
     static let ringOuter: CGFloat = 0.84
     static let labelRadius: CGFloat = 0.64
     static let innerRing: CGFloat = 0.52
@@ -156,14 +158,16 @@ private struct LubberLine: View {
 
 // MARK: - Target marker
 
-/// The Ka'ba marker that sits outside the rim of the dial at the target's bearing.
+/// The site's marker (the Ka'ba or a shrine) that sits outside the rim of the dial at the
+/// target's bearing.
 private struct TargetMarker: View {
+    let site: SacredSite
     let isAligned: Bool
     let radius: CGFloat
 
     var body: some View {
         let size = radius * 0.13
-        KaabaGlyph()
+        SiteGlyph(site: site)
             .fill(.qiblaAccent, style: FillStyle(eoFill: true))
             .frame(width: size, height: size)
             .shadow(color: .qiblaAccent.opacity(isAligned ? 0.9 : 0.35), radius: isAligned ? 14 : 6)
@@ -174,7 +178,7 @@ private struct TargetMarker: View {
 }
 
 #Preview {
-    CompassDial(heading: 280, targetBearing: 52, turnOffset: 132, isAligned: false)
+    CompassDial(heading: 280, targetBearing: 52, turnOffset: 132, isAligned: false, site: .kaaba)
         .padding()
         .background(.black)
 }

@@ -117,15 +117,18 @@ inline Sample shockwaveRipple(float r, float age) {
 // MARK: - Halo: a soft band of light sweeps outward, lighting the grid. No distortion.
 
 inline Sample haloRipple(float r, float age, float dialRadius) {
-    if (age > 3.5) return empty();
-    float front = 1150.0 * (1.0 - exp(-age * 1.2));
-    float x = (r - front) / 85.0;
+    if (age > 2.2) return empty();
+    // Leaves the dial's rim and eases out to about 200 pt beyond it, while it fades: a slow,
+    // calm ring (about 1.5 s) rather than a flash that's off screen in a quarter of a second.
+    float front = dialRadius + 260.0 * (1.0 - exp(-age * 1.1));
+    float x = (r - front) / 55.0;
     float band = exp(-x * x);
-    float fade = exp(-age * 0.9) * smoothstep(0.0, 0.08, age);
-    // A lingering afterglow inside the ring.
-    float inside = smoothstep(front + 40.0, front - 200.0, r) * 0.18 * exp(-age * 1.6);
-    float bloom = exp(-age * 3.5) * exp(-pow(r / dialRadius, 2.0)) * 1.2;
-    return Sample { 0.0, band * fade * 1.4, band * fade * 1.8 + inside + bloom, 0.0 };
+    float fade = smoothstep(0.0, 0.25, age) * (1.0 - smoothstep(0.6, 1.9, age));
+    // A faint afterglow inside the ring.
+    float inside = smoothstep(front + 40.0, front - 200.0, r) * 0.08 * fade;
+    // A gentle swell of light behind the dial, rising rather than popping on.
+    float bloom = smoothstep(0.0, 0.3, age) * exp(-age * 2.2) * exp(-pow(r / dialRadius, 2.0)) * 0.35;
+    return Sample { 0.0, band * fade * 0.9, band * fade * 1.3 + inside + bloom, 0.0 };
 }
 
 // MARK: - Sonar: three crisp, evenly spaced pings.

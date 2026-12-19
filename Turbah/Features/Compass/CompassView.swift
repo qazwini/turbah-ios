@@ -40,9 +40,8 @@ private struct CompassScene: View {
     let store: StoreOf<CompassFeature>
     let isActive: Bool
 
-    /// Side of the square the background field is drawn in: twice the screen's diagonal, so it
-    /// covers the screen wherever the dial sits.
-    @State private var fieldSize: CGFloat = 2000
+    /// The screen area the background field covers, in global coordinates, safe areas included.
+    @State private var canvas: CGRect = .zero
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -58,6 +57,7 @@ private struct CompassScene: View {
                     proximity: Self.proximity(for: turnOffset),
                     targetBearing: store.targetBearing,
                     isAligned: store.isAligned,
+                    site: store.site,
                     readout: CompassReadout(
                         site: store.site,
                         turnOffset: turnOffset,
@@ -66,7 +66,7 @@ private struct CompassScene: View {
                     time: reduceMotion ? 0 : context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 3600),
                     rippleAge: rippleAge(at: context.date),
                     rippleStyle: store.rippleStyle,
-                    fieldSize: fieldSize
+                    canvas: canvas
                 )
                 // TEMPORARY: tap the dial to replay the ripple while comparing styles.
                 .overlay {
@@ -79,6 +79,12 @@ private struct CompassScene: View {
                     axis == .horizontal ? length * 0.88 : length * 0.56
                 }
                 .accessibilityElement(children: .combine)
+                // Hidden until the first heading arrives, then faded in already pointing the right
+                // way, rather than shown at north and swung round. The animation is scoped to the
+                // opacity so the heading itself isn't eased.
+                .animation(.smooth(duration: 0.35)) { stage in
+                    stage.opacity(store.heading == nil ? 0 : 1)
+                }
 
                 Spacer(minLength: 0)
 
@@ -95,13 +101,22 @@ private struct CompassScene: View {
                 }
             }
         }
-        .onGeometryChange(for: CGFloat.self) { proxy in
-            let size = proxy.size
-            return 2 * (size.width * size.width + size.height * size.height).squareRoot()
-        } action: { size in
-            fieldSize = size
+        // Fill the screen so the canvas measured below is the whole screen, not just the
+        // column as wide as the dial.
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background {
+            Color.clear
+                .onGeometryChange(for: CGRect.self) { proxy in
+                    proxy.frame(in: .global)
+                } action: { frame in
+                    canvas = frame
+                }
+                .ignoresSafeArea()
         }
-        .animation(.smooth(duration: 0.2), value: heading)
+        // A compass-only heading arrives in uneven steps, so it's eased; a gyro-fused one arrives
+        // every frame and is shown as is, since easing it would only make the dial trail the phone.
+        // The first reading is never eased, so the dial starts where the phone points.
+        .animation(store.animatesHeadingChanges ? .smooth(duration: 0.2) : nil, value: heading)
         .animation(.smooth(duration: 0.5), value: store.targetBearing)
         .animation(.smooth, value: store.showsDetails)
         .overlay(alignment: .top) {

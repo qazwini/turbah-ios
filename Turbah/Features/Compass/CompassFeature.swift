@@ -16,6 +16,10 @@ struct CompassFeature {
         var headingAccuracy: Double?
         /// `true` when true north is unavailable and we're falling back to magnetic north.
         var isUsingMagneticNorth = false
+        /// Whether the dial should ease to the latest heading. Not for the first reading (the
+        /// dial would swing round from north on launch) nor for gyro-fused readings, which arrive
+        /// every frame already smooth (see `HeadingReading.isGyroStabilized`).
+        var animatesHeadingChanges = false
         /// When the user most recently became aligned; drives the ripple animation.
         var alignedAt: Date?
 
@@ -79,7 +83,8 @@ struct CompassFeature {
                 return .none
 
             case let .headingUpdated(reading):
-                state.smoother.update(with: reading.bestHeading)
+                state.animatesHeadingChanges = state.heading != nil && !reading.isGyroStabilized
+                state.smoother.update(with: reading.bestHeading, smooths: !reading.isGyroStabilized)
                 state.headingAccuracy = reading.accuracy
                 state.isUsingMagneticNorth = reading.trueHeading == nil
                 updateAlignment(&state)

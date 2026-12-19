@@ -56,7 +56,7 @@ private struct AlignedReadout: View {
 
     var body: some View {
         VStack(spacing: 6) {
-            KaabaGlyph()
+            SiteGlyph(site: site)
                 .fill(.qiblaAccent, style: FillStyle(eoFill: true))
                 .frame(width: glyphSize, height: glyphSize)
                 .accessibilityHidden(true)
@@ -64,6 +64,9 @@ private struct AlignedReadout: View {
                 .font(.title3)
                 .bold()
                 .foregroundStyle(.qiblaAccent)
+                .lineLimit(3)
+                // At the largest text sizes, shrink rather than spill out of the ring.
+                .minimumScaleFactor(0.7)
         }
         .accessibilityElement(children: .combine)
     }

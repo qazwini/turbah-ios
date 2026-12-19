@@ -1,4 +1,5 @@
 import CoreLocation
+import CoreMotion
 import Foundation
 
 /// Owns the app's single `CLLocationManager` and fans its updates out to any number of
@@ -10,6 +11,15 @@ final class LocationManagerBridge: NSObject {
     nonisolated static var isHeadingAvailable: Bool { CLLocationManager.headingAvailable() }
 
     private let manager = CLLocationManager()
+    /// Gyro-fused attitude, for a heading that updates every frame with no smoothing lag. The
+    /// compass alone (`CLHeading`) updates less often and jitters, so it had to be smoothed and
+    /// animated, which left the dial trailing the phone.
+    private let motion = CMMotionManager()
+    /// The latest compass reading, kept for its accuracy and declination while Core Motion
+    /// supplies the heading itself.
+    private var lastCompassHeading: CLHeading?
+    /// When Core Motion last produced a heading; the compass heading is used if it goes quiet.
+    private var lastMotionHeadingDate: Date?
     private var subscribers: [UUID: AsyncStream<LocationEvent>.Continuation] = [:]
     private var lastLocation: LocationReading?
     private var lastHeading: HeadingReading?
@@ -62,11 +72,60 @@ final class LocationManagerBridge: NSObject {
             manager.startUpdatingLocation()
             if CLLocationManager.headingAvailable() {
                 manager.startUpdatingHeading()
+                startMotionUpdates()
             }
         } else {
             manager.stopUpdatingLocation()
             manager.stopUpdatingHeading()
+            motion.stopDeviceMotionUpdates()
+            lastMotionHeadingDate = nil
         }
+    }
+
+    private func startMotionUpdates() {
+        let frame = CMAttitudeReferenceFrame.xTrueNorthZVertical
+        guard motion.isDeviceMotionAvailable,
+              !motion.isDeviceMotionActive,
+              CMMotionManager.availableAttitudeReferenceFrames().contains(frame)
+        else { return }
+        motion.deviceMotionUpdateInterval = 1.0 / 60.0
+        motion.startDeviceMotionUpdates(using: frame, to: .main) { deviceMotion, _ in
+            guard let deviceMotion else { return }
+            let heading = Self.heading(from: deviceMotion.attitude.rotationMatrix)
+            MainActor.assumeIsolated {
+                LocationManagerBridge.shared.motionHeadingUpdated(heading)
+            }
+        }
+    }
+
+    private func motionHeadingUpdated(_ heading: Double?) {
+        guard let heading, let compass = lastCompassHeading, compass.trueHeading >= 0 else { return }
+        lastMotionHeadingDate = .now
+        let declination = compass.trueHeading - compass.magneticHeading
+        let reading = HeadingReading(
+            trueHeading: AngleMath.normalized(heading),
+            magneticHeading: AngleMath.normalized(heading - declination),
+            accuracy: compass.headingAccuracy,
+            timestamp: .now,
+            isGyroStabilized: true
+        )
+        lastHeading = reading
+        broadcast(.heading(reading))
+    }
+
+    /// The direction the phone points, in degrees clockwise from true north, from an attitude in
+    /// the `xTrueNorthZVertical` frame (x north, y west, z up).
+    ///
+    /// The rotation matrix's rows are the device's axes in that frame. Lying flat, the phone
+    /// points where its top edge (+y) does; held upright, where its back camera (−z) does. Tilting
+    /// the phone up swings one into the other, and their horizontal parts point the same way, so
+    /// summing them gives a heading that holds steady at any tilt. Returns `nil` if the phone is
+    /// in a pose with no clear direction.
+    nonisolated static func heading(from m: CMRotationMatrix) -> Double? {
+        let north = m.m21 - m.m31
+        let west = m.m22 - m.m32
+        guard north * north + west * west > 1e-4 else { return nil }
+        return AngleMath.normalized(atan2(-west, north) * 180 / .pi)
     }
 
     private func broadcast(_ event: LocationEvent) {
@@ -107,6 +166,12 @@ extension LocationManagerBridge: @preconcurrency CLLocationManagerDelegate {
     }
 
     func locationManager(_ manager: CLLocationManager, didUpdateHeading newHeading: CLHeading) {
+        lastCompassHeading = newHeading
+        // While Core Motion is supplying the heading, the compass only provides accuracy and
+        // declination; fall back to it if motion goes quiet.
+        if let lastMotionHeadingDate, Date.now.timeIntervalSince(lastMotionHeadingDate) < 0.5 {
+            return
+        }
         let reading = HeadingReading(
             trueHeading: newHeading.trueHeading >= 0 ? newHeading.trueHeading : nil,
             magneticHeading: newHeading.magneticHeading,

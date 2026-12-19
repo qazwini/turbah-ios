@@ -7,7 +7,7 @@ struct ARStatusCard: View {
 
     var body: some View {
         HStack(spacing: 14) {
-            ARStatusIcon(guidance: guidance)
+            ARStatusIcon(guidance: guidance, site: site)
                 .font(.title2)
                 .frame(minWidth: 32)
                 .accessibilityHidden(true)
@@ -72,6 +72,7 @@ struct ARStatusCard: View {
 
 private struct ARStatusIcon: View {
     let guidance: ARGuidance
+    let site: SacredSite
     @ScaledMetric(relativeTo: .title2) private var glyphSize = 26
 
     var body: some View {
@@ -83,7 +84,7 @@ private struct ARStatusIcon: View {
         case .findingLocation, .initializing:
             ProgressView()
         case .placedInView:
-            KaabaGlyph()
+            SiteGlyph(site: site)
                 .fill(.qiblaAccent, style: FillStyle(eoFill: true))
                 .frame(width: glyphSize, height: glyphSize)
                 .transition(.scale.combined(with: .opacity))

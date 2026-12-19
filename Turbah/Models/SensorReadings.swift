@@ -17,6 +17,10 @@ nonisolated struct HeadingReading: Equatable, Sendable {
     /// Maximum deviation in degrees, or a negative value if the heading is invalid.
     var accuracy: Double
     var timestamp: Date
+    /// `true` when the heading comes from Core Motion's gyro-fused attitude rather than straight
+    /// from the compass. It arrives at display rate and is already smooth, so it should be shown
+    /// as is, without further smoothing or animation (which only add lag).
+    var isGyroStabilized = false
 
     /// The best available heading: true north when available, otherwise magnetic.
     var bestHeading: Double { trueHeading ?? magneticHeading }

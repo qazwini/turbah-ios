@@ -99,16 +99,27 @@ float hash12(float2 p) {
     // channel with a slightly different displacement splits the lines into a prismatic fringe
     // for styles that want one, and does nothing when the surface is calm.
     ripple::Sample wave = ripple::sample(int(rippleStyle), r, rippleAge, dialRadius);
-    float3 lines = float3(
-        turbah::gridAt(p - radial * wave.displacement * (1.0 - wave.chroma), s, c),
-        turbah::gridAt(p - radial * wave.displacement, s, c),
-        turbah::gridAt(p - radial * wave.displacement * (1.0 + wave.chroma), s, c)
-    );
 
-    float outerFade = 1.0 - smoothstep(dialRadius * 0.5, dialRadius * 1.9, r);
+    float outerFade = 1.0 - smoothstep(dialRadius * 0.5, dialRadius * 2.5, r);
     outerFade *= outerFade;
-    float innerQuiet = mix(0.3, 1.0, smoothstep(dialRadius * 0.2, dialRadius * 0.8, r));
-    lines *= outerFade * innerQuiet * max(0.0, 1.0 + wave.glow * 2.5 + wave.light * 2.5);
+
+    // The grid is the costliest part, so skip it where it has faded out, and sample it once
+    // rather than per channel when the ripple has no prismatic fringe (almost always).
+    float3 lines = float3(0.0);
+    if (outerFade > 0.0) {
+        float2 centre = p - radial * wave.displacement;
+        if (wave.chroma == 0.0) {
+            lines = float3(turbah::gridAt(centre, s, c));
+        } else {
+            lines = float3(
+                turbah::gridAt(p - radial * wave.displacement * (1.0 - wave.chroma), s, c),
+                turbah::gridAt(centre, s, c),
+                turbah::gridAt(p - radial * wave.displacement * (1.0 + wave.chroma), s, c)
+            );
+        }
+        float innerQuiet = mix(0.3, 1.0, smoothstep(dialRadius * 0.2, dialRadius * 0.8, r));
+        lines *= outerFade * innerQuiet * max(0.0, 1.0 + wave.glow * 2.5 + wave.light * 2.5);
+    }
 
     float rippleBoost = (rippleAge >= 0.0 && rippleStyle > 0.5) ? exp(-rippleAge * 1.8) : 0.0;
     float3 color = float3(0.0);
@@ -144,7 +155,7 @@ float hash12(float2 p) {
 
     // Ripple light: accent glow on the wavefronts, and a pale sheen where the wave brightens.
     // The glow is allowed to reach a little further than the grid so rings fade out gracefully.
-    float glowFade = 1.0 - smoothstep(dialRadius * 0.8, dialRadius * 2.6, r);
+    float glowFade = 1.0 - smoothstep(dialRadius * 0.8, dialRadius * 3.2, r);
     color += turbah::accent * wave.glow * 0.12 * glowFade;
     color += turbah::accentLight * max(wave.light, 0.0) * 0.05 * glowFade;
 

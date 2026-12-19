@@ -44,6 +44,19 @@ struct CompassFeatureTests {
         #expect(store.state.heading == 42)
     }
 
+    @Test func easesHeadingOnlyAfterTheFirstCompassReading() async {
+        let store = TestStore(initialState: CompassFeature.State()) { CompassFeature() }
+        store.exhaustivity = .off
+        await store.send(.headingUpdated(heading(120)))
+        #expect(!store.state.animatesHeadingChanges, "the dial starts where the phone points")
+        await store.send(.headingUpdated(heading(130)))
+        #expect(store.state.animatesHeadingChanges)
+        var gyro = heading(131)
+        gyro.isGyroStabilized = true
+        await store.send(.headingUpdated(gyro))
+        #expect(!store.state.animatesHeadingChanges, "gyro readings are already smooth")
+    }
+
     @Test func flagsPoorCompassAccuracy() async {
         let store = TestStore(initialState: CompassFeature.State()) { CompassFeature() }
         store.exhaustivity = .off
