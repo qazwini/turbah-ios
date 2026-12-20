@@ -56,6 +56,9 @@ struct CompassStage: View, Animatable {
             readout
                 .frame(maxWidth: dialRadius * 2 * DialMetrics.innerRing * 0.92)
         }
+        // The dial's letters, numbers and readout share a fixed circle; past this size they run
+        // into each other, so they stop growing here.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         // Kept on permanently (it's a pass-through when there's no ripple): toggling it on at the
         // moment of alignment renders one frame of garbage while SwiftUI sets up the offscreen
         // layer.
