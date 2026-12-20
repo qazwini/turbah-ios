@@ -1,15 +1,15 @@
-// Uploads the generated screenshots to a version's English (US) listing in App Store Connect,
-// after the ones already in each slot.
+// Replaces the screenshots in one of a version's listings in App Store Connect with the
+// generated ones. Every slot in the listing is cleared first, including sizes these tools don't
+// make, so old screenshots never show beside new ones.
 //
-// Usage (see Tools/upload_screenshots.sh): Upload <version> <display type>=<folder> ...
-// for example 2.0 APP_IPHONE_67="Tools/Screenshots/Output/iPhone 18 Pro Max"
+// Usage (see Tools/upload_screenshots.sh): Upload <version> <locale> <display type>=<folder> ...
+// for example 2.0 en-US APP_IPHONE_67="Tools/Screenshots/Output/en/iPhone 18 Pro Max"
 import CryptoKit
 import Foundation
 
 @main
 struct Upload {
     static let bundleID = "com.MMQ.Turbah"
-    static let locale = "en-US"
 
     static func main() async {
         do {
@@ -21,7 +21,8 @@ struct Upload {
     }
 
     static func run(_ arguments: [String]) async throws {
-        guard let versionString = arguments.first else { throw ASC.Failure("Usage: Upload <version> TYPE=folder ...") }
+        guard arguments.count >= 2 else { throw ASC.Failure("Usage: Upload <version> <locale> TYPE=folder ...") }
+        let (versionString, locale) = (arguments[0], arguments[1])
         guard let app = ASC.items(try await ASC.request("GET", "/v1/apps?filter[bundleId]=\(bundleID)")).first else {
             throw ASC.Failure("No app with bundle ID \(bundleID).")
         }
@@ -36,8 +37,14 @@ struct Upload {
         let sets = ASC.items(try await ASC.request(
             "GET", "/v1/appStoreVersionLocalizations/\(localization.id)/appScreenshotSets"
         ))
+        for set in sets {
+            for screenshot in ASC.items(try await ASC.request("GET", "/v1/appScreenshotSets/\(set.id)/appScreenshots")) {
+                try await ASC.request("DELETE", "/v1/appScreenshots/\(screenshot.id)")
+            }
+        }
+        print("\(locale): cleared old screenshots")
 
-        for pair in arguments.dropFirst() {
+        for pair in arguments.dropFirst(2) {
             let parts = pair.split(separator: "=", maxSplits: 1).map(String.init)
             guard parts.count == 2 else { throw ASC.Failure("Expected TYPE=folder, got \(pair)") }
             let (displayType, folder) = (parts[0], parts[1])

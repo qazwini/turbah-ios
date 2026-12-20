@@ -7,7 +7,7 @@ struct RootView: View {
 
     var body: some View {
         TabView(selection: $store.selectedTab.sending(\.tabSelected)) {
-            Tab("Qibla", systemImage: "location.north.circle.fill", value: RootFeature.State.Tab.compass) {
+            Tab("Compass", systemImage: "location.north.circle.fill", value: RootFeature.State.Tab.compass) {
                 NavigationStack {
                     CompassView(
                         store: store.scope(state: \.compass, action: \.compass),

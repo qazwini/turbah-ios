@@ -1,7 +1,7 @@
 #!/bin/zsh
 # Makes every App Store screenshot, captioned, at Apple's sizes:
 #   iPhone 6.9" (iPhone 18 Pro Max) and iPad 13" (iPad Pro 13-inch).
-# Output goes to Tools/Screenshots/Output/<device>/NN-name.png.
+# in English and Arabic. Output goes to Tools/Screenshots/Output/<language>/<device>/NN-name.png.
 #
 # Compass shots use simulated sensors. ARKit doesn't run in the simulator, so the AR shots use
 # the app's debug screenshot mode, which draws the real turbah and guidance over
@@ -17,11 +17,24 @@ APP="$DERIVED/Build/Products/Debug-iphonesimulator/Turbah.app"
 BUNDLE=com.MMQ.Turbah
 DEVICES=("iPhone 18 Pro Max" "iPad Pro 13-inch (M5)")
 
-# name | caption | launch arguments
+LANGUAGES=(en ar)
+
+# name | launch arguments
 SHOTS=(
-  "01-qibla|Face the Qibla from anywhere|-selectedSite kaaba -TurbahDemoHeading 52"
-  "02-turbah|Place a turbah facing the Qibla|-selectedSite kaaba -TurbahDemoHeading 52 -TurbahScreenshotAR placed"
-  "03-shrines|Turn toward the holy shrines|-selectedSite imamHussain -TurbahDemoHeading 42.1"
+  "01-qibla|-selectedSite kaaba -TurbahDemoHeading 52"
+  "02-turbah|-selectedSite kaaba -TurbahDemoHeading 52 -TurbahScreenshotAR placed"
+  "03-shrines|-selectedSite imamHussain -TurbahDemoHeading 42.1"
+)
+
+# Captions, keyed by "<language>:<shot name>".
+typeset -A CAPTIONS
+CAPTIONS=(
+  en:01-qibla   "Face the Qibla from anywhere"
+  en:02-turbah  "Place a turbah facing the Qibla"
+  en:03-shrines "Turn toward the holy shrines"
+  ar:01-qibla   "اتجه إلى القبلة من أي مكان"
+  ar:02-turbah  "ضع التربة باتجاه القبلة"
+  ar:03-shrines "توجّه نحو العتبات المقدسة"
 )
 
 udid_for() {
@@ -35,8 +48,6 @@ xcodebuild build -scheme Turbah -destination "platform=iOS Simulator,id=$first" 
 
 for device in "${DEVICES[@]}"; do
   udid=$(udid_for "$device")
-  dir="$OUT/$device"
-  mkdir -p "$dir/raw"
   echo "$device…"
   xcrun simctl boot "$udid" 2>/dev/null || true
   xcrun simctl bootstatus "$udid" -b >/dev/null
@@ -53,17 +64,21 @@ for device in "${DEVICES[@]}"; do
     -TurbahDemoSensors YES -TurbahScreenshotFloor "$FLOOR" -TurbahScreenshotAR placed >/dev/null
   sleep 15
 
-  for shot in "${SHOTS[@]}"; do
-    IFS='|' read -r name caption args <<< "$shot"
-    xcrun simctl launch --terminate-running-process "$udid" "$BUNDLE" \
-      -TurbahDemoSensors YES -TurbahScreenshotFloor "$FLOOR" ${=args} >/dev/null
-    sleep 7
-    xcrun simctl io "$udid" screenshot "$dir/raw/$name.png" >/dev/null 2>&1
-    swift Tools/Screenshots/Compose.swift "$dir/raw/$name.png" "$dir/$name.png" "$caption"
-    # App Store Connect rejects screenshots with an alpha channel.
-    sips -s format png -s formatOptions default "$dir/$name.png" >/dev/null
-    magick "$dir/$name.png" -alpha off "$dir/$name.png" 2>/dev/null || true
-    echo "  $name"
+  for language in "${LANGUAGES[@]}"; do
+    dir="$OUT/$language/$device"
+    mkdir -p "$dir/raw"
+    for shot in "${SHOTS[@]}"; do
+      IFS='|' read -r name args <<< "$shot"
+      xcrun simctl launch --terminate-running-process "$udid" "$BUNDLE" \
+        -AppleLanguages "($language)" -AppleLocale "$language" \
+        -TurbahDemoSensors YES -TurbahScreenshotFloor "$FLOOR" ${=args} >/dev/null
+      sleep 7
+      xcrun simctl io "$udid" screenshot "$dir/raw/$name.png" >/dev/null 2>&1
+      swift Tools/Screenshots/Compose.swift "$dir/raw/$name.png" "$dir/$name.png" "${CAPTIONS[$language:$name]}"
+      # App Store Connect rejects screenshots with an alpha channel.
+      magick "$dir/$name.png" -alpha off "$dir/$name.png"
+      echo "  $language $name"
+    done
   done
   xcrun simctl terminate "$udid" "$BUNDLE" 2>/dev/null || true
   # Leave the next launch on the compass with real defaults.
