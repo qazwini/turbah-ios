@@ -9,6 +9,7 @@ struct OptionsMenu: View {
 
     @Shared(.hapticsEnabled) private var hapticsEnabled
     @Shared(.showsCompassDetails) private var showsCompassDetails
+    @State private var isChoosingIcon = false
 
     var body: some View {
         Menu("Options", systemImage: "gear") {
@@ -16,6 +17,10 @@ struct OptionsMenu: View {
                 Toggle("Show Details", systemImage: "info.circle", isOn: Binding($showsCompassDetails))
             }
             Toggle("Haptics", systemImage: "iphone.radiowaves.left.and.right", isOn: Binding($hapticsEnabled))
+            Button("App Icon", systemImage: "app.dashed") { isChoosingIcon = true }
+        }
+        .sheet(isPresented: $isChoosingIcon) {
+            AppIconPicker()
         }
     }
 }
