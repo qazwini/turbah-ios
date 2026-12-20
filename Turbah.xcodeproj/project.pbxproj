@@ -403,6 +403,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Turbah/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Turbah;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSCameraUsageDescription = "Turbah uses the camera to place a virtual turbah on your floor, facing the Qibla.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Turbah uses your location to calculate the direction of the Qibla from where you are. Your location never leaves your device.";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -441,6 +442,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Turbah/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Turbah;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSCameraUsageDescription = "Turbah uses the camera to place a virtual turbah on your floor, facing the Qibla.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Turbah uses your location to calculate the direction of the Qibla from where you are. Your location never leaves your device.";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
