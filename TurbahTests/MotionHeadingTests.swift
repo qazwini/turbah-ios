@@ -39,4 +39,37 @@ struct MotionHeadingTests {
         )))
         #expect(abs(heading - 180) < 1e-9)
     }
+
+    @Test func flatInLandscapeMeasuresAlongTheRightEdge() throws {
+        // iPad flat in landscape with its right edge up the screen, pointing north; the device's
+        // top edge then points west.
+        let heading = try #require(LocationManagerBridge.heading(
+            from: matrix(x: north, y: west, z: up), edgeUp: .right
+        ))
+        #expect(abs(heading) < 1e-9 || abs(heading - 360) < 1e-9)
+    }
+
+    @Test func flatInOtherLandscapeMeasuresAlongTheLeftEdge() throws {
+        // Left edge up the screen and pointing east (−west); the device's top edge points south.
+        let heading = try #require(LocationManagerBridge.heading(
+            from: matrix(x: west, y: -north, z: up), edgeUp: .left
+        ))
+        #expect(abs(heading - 90) < 1e-9)
+    }
+
+    @Test func flatUpsideDownMeasuresAlongTheBottomEdge() throws {
+        // Bottom edge up the screen and pointing south; the device's top edge points north.
+        let heading = try #require(LocationManagerBridge.heading(
+            from: matrix(x: -west, y: north, z: up), edgeUp: .bottom
+        ))
+        #expect(abs(heading - 180) < 1e-9)
+    }
+
+    @Test func uprightInLandscapeFollowsTheCamera() throws {
+        // Held upright in landscape facing west: right edge up, back camera (−z) toward west.
+        let heading = try #require(LocationManagerBridge.heading(
+            from: matrix(x: up, y: -north, z: -west), edgeUp: .right
+        ))
+        #expect(abs(heading - 270) < 1e-9)
+    }
 }

@@ -24,6 +24,15 @@ final class LocationManagerBridge: NSObject {
     private var lastLocation: LocationReading?
     private var lastHeading: HeadingReading?
 
+    /// Which device edge is at the top of the screen. The heading is measured along it, so the
+    /// compass stays right when an iPad's interface rotates.
+    var screenEdgeUp: ScreenEdgeUp = .top {
+        didSet {
+            guard screenEdgeUp != oldValue else { return }
+            manager.headingOrientation = Self.headingOrientation(for: screenEdgeUp)
+        }
+    }
+
     override private init() {
         super.init()
         manager.delegate = self
@@ -91,9 +100,10 @@ final class LocationManagerBridge: NSObject {
         motion.deviceMotionUpdateInterval = 1.0 / 60.0
         motion.startDeviceMotionUpdates(using: frame, to: .main) { deviceMotion, _ in
             guard let deviceMotion else { return }
-            let heading = Self.heading(from: deviceMotion.attitude.rotationMatrix)
             MainActor.assumeIsolated {
-                LocationManagerBridge.shared.motionHeadingUpdated(heading)
+                let bridge = LocationManagerBridge.shared
+                let heading = Self.heading(from: deviceMotion.attitude.rotationMatrix, edgeUp: bridge.screenEdgeUp)
+                bridge.motionHeadingUpdated(heading)
             }
         }
     }
@@ -117,15 +127,31 @@ final class LocationManagerBridge: NSObject {
     /// the `xTrueNorthZVertical` frame (x north, y west, z up).
     ///
     /// The rotation matrix's rows are the device's axes in that frame. Lying flat, the phone
-    /// points where its top edge (+y) does; held upright, where its back camera (−z) does. Tilting
-    /// the phone up swings one into the other, and their horizontal parts point the same way, so
-    /// summing them gives a heading that holds steady at any tilt. Returns `nil` if the phone is
-    /// in a pose with no clear direction.
-    nonisolated static func heading(from m: CMRotationMatrix) -> Double? {
-        let north = m.m21 - m.m31
-        let west = m.m22 - m.m32
+    /// points where the screen's top edge does (`edgeUp`; +y in portrait); held upright, where its
+    /// back camera (−z) does. Tilting the phone up swings one into the other, and their horizontal
+    /// parts point the same way, so summing them gives a heading that holds steady at any tilt.
+    /// Returns `nil` if the phone is in a pose with no clear direction.
+    nonisolated static func heading(from m: CMRotationMatrix, edgeUp: ScreenEdgeUp = .top) -> Double? {
+        let (upNorth, upWest): (Double, Double) = switch edgeUp {
+        case .top: (m.m21, m.m22)
+        case .right: (m.m11, m.m12)
+        case .bottom: (-m.m21, -m.m22)
+        case .left: (-m.m11, -m.m12)
+        }
+        let north = upNorth - m.m31
+        let west = upWest - m.m32
         guard north * north + west * west > 1e-4 else { return nil }
         return AngleMath.normalized(atan2(-west, north) * 180 / .pi)
+    }
+
+    private static func headingOrientation(for edgeUp: ScreenEdgeUp) -> CLDeviceOrientation {
+        switch edgeUp {
+        case .top: .portrait
+        // Core Location names device orientations: right edge up is "landscape left".
+        case .right: .landscapeLeft
+        case .bottom: .portraitUpsideDown
+        case .left: .landscapeRight
+        }
     }
 
     private func broadcast(_ event: LocationEvent) {

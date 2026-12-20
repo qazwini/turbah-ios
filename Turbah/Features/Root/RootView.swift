@@ -25,6 +25,7 @@ struct RootView: View {
             }
         }
         .tint(.qiblaAccent)
+        .background { InterfaceOrientationReader() }
         .onChange(of: scenePhase, initial: true) { _, phase in
             store.send(.scenePhaseChanged(isActive: phase == .active))
         }
