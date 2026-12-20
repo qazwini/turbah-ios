@@ -1,68 +1,67 @@
 {
-  "fill" : {
-    "automatic-gradient" : "srgb:0.14902,0.12157,0.41961,1.00000"
+  "fill": {
+    "automatic-gradient": "srgb:0.14902,0.12157,0.41961,1.00000"
   },
-  "groups" : [
+  "groups": [
     {
-      "layers" : [
+      "layers": [
         {
-          "glass" : true,
-          "image-name" : "Engraving.svg",
-          "name" : "Engraving"
+          "image-name": "Engraving.svg",
+          "name": "Engraving",
+          "glass": false
         }
       ],
-      "lighting" : "individual",
-      "shadow" : {
-        "kind" : "neutral",
-        "opacity" : 0.45
+      "lighting": "individual",
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0
       },
-      "specular" : true,
-      "translucency" : {
-        "enabled" : true,
-        "value" : 0.2
+      "specular": false,
+      "translucency": {
+        "enabled": false,
+        "value": 0.3
       }
     },
     {
-      "layers" : [
+      "layers": [
         {
-          "glass" : true,
-          "hidden" : false,
-          "image-name" : "Face.svg",
-          "name" : "Face"
+          "image-name": "Face.svg",
+          "name": "Face",
+          "glass": true
         }
       ],
-      "lighting" : "individual",
-      "shadow" : {
-        "kind" : "neutral",
-        "opacity" : 0.3
+      "lighting": "individual",
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.3
       },
-      "specular" : true,
-      "translucency" : {
-        "enabled" : false,
-        "value" : 0.3
+      "specular": true,
+      "translucency": {
+        "enabled": false,
+        "value": 0.3
       }
     },
     {
-      "layers" : [
+      "layers": [
         {
-          "glass" : true,
-          "image-name" : "Sides.svg",
-          "name" : "Sides"
+          "image-name": "Sides.svg",
+          "name": "Sides",
+          "glass": true
         }
       ],
-      "lighting" : "individual",
-      "shadow" : {
-        "kind" : "neutral",
-        "opacity" : 0.45
+      "lighting": "individual",
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.45
       },
-      "specular" : true,
-      "translucency" : {
-        "enabled" : false,
-        "value" : 0.3
+      "specular": true,
+      "translucency": {
+        "enabled": false,
+        "value": 0.3
       }
     }
   ],
-  "supported-platforms" : {
-    "squares" : "shared"
+  "supported-platforms": {
+    "squares": "shared"
   }
 }
