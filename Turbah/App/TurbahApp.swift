@@ -3,7 +3,7 @@ import SwiftUI
 
 @main
 struct TurbahApp: App {
-    @State private var store = Store(initialState: RootFeature.State()) {
+    @State private var store = Store(initialState: Self.initialState) {
         RootFeature()
     } withDependencies: {
         #if DEBUG
@@ -16,6 +16,15 @@ struct TurbahApp: App {
             $0.locationClient = .simulated(fixedHeading: fixedHeading)
         }
         #endif
+    }
+
+    private static var initialState: RootFeature.State {
+        var state = RootFeature.State()
+        #if DEBUG
+        // A staged AR screenshot opens straight on the Turbah tab.
+        if ARScreenshotStage.current != nil { state.selectedTab = .ar }
+        #endif
+        return state
     }
 
     var body: some Scene {

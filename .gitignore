@@ -4,3 +4,4 @@ DerivedData/
 .build/
 buildServer.json
 .claude/settings.local.json
+Tools/Screenshots/Output/
