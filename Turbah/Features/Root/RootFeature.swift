@@ -1,8 +1,8 @@
 import ComposableArchitecture
 import Foundation
 
-/// The app's root: owns the tab selection, the single location/heading stream, and the
-/// settings sheet, and forwards sensor data to the compass and AR features.
+/// The app's root: owns the tab selection and the single location/heading stream, and forwards
+/// sensor data to the compass and AR features.
 @Reducer
 struct RootFeature {
     @ObservableState
@@ -14,7 +14,6 @@ struct RootFeature {
 
         var selectedTab: Tab = .compass
         var isSceneActive = false
-        var isShowingSettings = false
         var compass = CompassFeature.State()
         var ar = ARFeature.State()
 
@@ -25,7 +24,6 @@ struct RootFeature {
         case scenePhaseChanged(isActive: Bool)
         case tabSelected(State.Tab)
         case siteSelected(SacredSite)
-        case settingsPresented(Bool)
         case locationEvent(LocationEvent)
         case compass(CompassFeature.Action)
         case ar(ARFeature.Action)
@@ -55,13 +53,8 @@ struct RootFeature {
                 state.$site.withLock { $0 = site }
                 return .merge(
                     .send(.compass(.siteChanged)),
-                    .send(.ar(.placementSettingsChanged))
+                    .send(.ar(.siteChanged))
                 )
-
-            case let .settingsPresented(isPresented):
-                state.isShowingSettings = isPresented
-                // The turbah distance may have changed.
-                return isPresented ? .none : .send(.ar(.placementSettingsChanged))
 
             case let .locationEvent(.authorizationChanged(authorization)):
                 return .merge(

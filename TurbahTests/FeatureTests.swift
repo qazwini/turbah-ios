@@ -105,7 +105,7 @@ struct RootFeatureTests {
         store.exhaustivity = .off
         await store.send(.siteSelected(.imamHussain))
         await store.receive(\.compass.siteChanged)
-        await store.receive(\.ar.placementSettingsChanged)
+        await store.receive(\.ar.siteChanged)
         #expect(store.state.site == .imamHussain)
         #expect(store.state.compass.site == .imamHussain)
         #expect(store.state.ar.site == .imamHussain)
@@ -169,7 +169,7 @@ struct ARFeatureTests {
         }
         #expect(started.value)
         #expect(targets.value.count == 1)
-        #expect(targets.value.first??.distance == TurbahDistance.default)
+        #expect(targets.value.first??.distance == ARPlacementTarget.turbahDistance)
 
         await store.send(.activeChanged(false)) {
             $0.isActive = false

@@ -13,30 +13,28 @@ struct RootView: View {
                         store: store.scope(state: \.compass, action: \.compass),
                         isActive: store.selectedTab == .compass && store.isSceneActive
                     )
-                    .toolbar { RootToolbar(store: store) }
+                    .toolbar { RootToolbar(store: store, showsCompassOptions: true) }
                 }
             }
 
             Tab("Turbah", systemImage: "arkit", value: RootFeature.State.Tab.ar) {
                 NavigationStack {
                     ARContainerView(store: store.scope(state: \.ar, action: \.ar))
-                        .toolbar { RootToolbar(store: store) }
+                        .toolbar { RootToolbar(store: store, showsCompassOptions: false) }
                 }
             }
         }
         .tint(.qiblaAccent)
-        .sheet(isPresented: $store.isShowingSettings.sending(\.settingsPresented)) {
-            SettingsView()
-        }
         .onChange(of: scenePhase, initial: true) { _, phase in
             store.send(.scenePhaseChanged(isActive: phase == .active))
         }
     }
 }
 
-/// Toolbar shared by both tabs: the destination picker and the settings button.
+/// Toolbar shared by both tabs: the destination picker and the options menu.
 private struct RootToolbar: ToolbarContent {
     let store: StoreOf<RootFeature>
+    let showsCompassOptions: Bool
 
     var body: some ToolbarContent {
         ToolbarItem(placement: .topBarLeading) {
@@ -45,9 +43,7 @@ private struct RootToolbar: ToolbarContent {
             }
         }
         ToolbarItem(placement: .topBarTrailing) {
-            Button("Settings", systemImage: "gearshape") {
-                store.send(.settingsPresented(true))
-            }
+            OptionsMenu(showsCompassOptions: showsCompassOptions)
         }
     }
 }

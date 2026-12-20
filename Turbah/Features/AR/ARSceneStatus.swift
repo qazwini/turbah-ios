@@ -60,4 +60,8 @@ nonisolated struct ARPlacementTarget: Equatable, Sendable {
     var bearing: Double
     /// Distance in front of the user, in meters.
     var distance: Double
+
+    /// How far in front of the user the turbah is placed, in meters: about where it would lie
+    /// in front of someone standing to pray.
+    static let turbahDistance = 0.9
 }

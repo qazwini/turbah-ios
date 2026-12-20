@@ -14,7 +14,6 @@ struct CompassBackground: View {
     let time: TimeInterval
     /// Seconds since the user became aligned, or a negative value for no ripple.
     let rippleAge: TimeInterval
-    let rippleStyle: RippleStyle
 
     var body: some View {
         Rectangle()
@@ -27,8 +26,7 @@ struct CompassBackground: View {
                     .float(targetBearing == nil ? 0 : 1),
                     .float(proximity),
                     .float(time),
-                    .float(rippleAge),
-                    .float(Float(rippleStyle.rawValue))
+                    .float(rippleAge)
                 )
             )
             .accessibilityHidden(true)

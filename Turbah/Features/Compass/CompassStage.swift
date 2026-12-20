@@ -20,7 +20,6 @@ struct CompassStage: View, Animatable {
     let time: TimeInterval
     /// Seconds since alignment, or negative for no ripple.
     let rippleAge: TimeInterval
-    let rippleStyle: RippleStyle
     /// The area the shader field should cover, in global coordinates (the whole screen).
     let canvas: CGRect
 
@@ -54,21 +53,19 @@ struct CompassStage: View, Animatable {
             readout
                 .frame(maxWidth: dialRadius * 2 * DialMetrics.innerRing * 0.92)
         }
-        .scaleEffect(rippleStyle.thumpsDial ? Self.thump(at: rippleAge) : 1)
+        // Kept on permanently (it's a pass-through when there's no ripple): toggling it on at the
+        // moment of alignment renders one frame of garbage while SwiftUI sets up the offscreen
+        // layer.
         .layerEffect(
             ShaderLibrary.rippleLayer(
                 .boundingRect,
                 .float(rippleAge),
-                .float(Float(rippleStyle.rawValue)),
                 .float(dialRadius),
-                // Full strength, so the dial moves exactly with the grid behind it.
+                // Full strength, so the dial lights exactly with the grid behind it.
                 .float(1)
             ),
-            maxSampleOffset: CGSize(width: 24, height: 24),
-            // Kept on permanently (it's a pass-through when there's no ripple): toggling it on at
-            // the moment of alignment renders one frame of garbage while SwiftUI sets up the
-            // offscreen layer.
-            isEnabled: rippleStyle != .none
+            // The ripple only lights the dial; it never moves its pixels.
+            maxSampleOffset: .zero
         )
         .onGeometryChange(for: CGRect.self) { proxy in
             proxy.frame(in: .global)
@@ -91,18 +88,11 @@ struct CompassStage: View, Animatable {
                 dialCenter: CGPoint(x: stageFrame.midX - canvas.minX, y: stageFrame.midY - canvas.minY),
                 dialRadius: dialRadius,
                 time: time,
-                rippleAge: rippleAge,
-                rippleStyle: rippleStyle
+                rippleAge: rippleAge
             )
             .frame(width: canvas.width, height: canvas.height)
             .offset(x: canvas.midX - stageFrame.midX, y: canvas.midY - stageFrame.midY)
             .allowsHitTesting(false)
         }
-    }
-
-    /// A small damped "thump" of the dial as the ripple leaves it.
-    private static func thump(at age: TimeInterval) -> CGFloat {
-        guard age >= 0, age < 1.5 else { return 1 }
-        return 1 + 0.03 * exp(-age * 5) * sin(age * 16)
     }
 }

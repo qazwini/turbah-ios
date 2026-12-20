@@ -65,16 +65,8 @@ private struct CompassScene: View {
                     ),
                     time: reduceMotion ? 0 : context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 3600),
                     rippleAge: rippleAge(at: context.date),
-                    rippleStyle: store.rippleStyle,
                     canvas: canvas
                 )
-                // TEMPORARY: tap the dial to replay the ripple while comparing styles.
-                .overlay {
-                    Button("Replay Ripple") {
-                        store.send(.replayRippleTapped)
-                    }
-                    .buttonStyle(ReplayRippleButtonStyle())
-                }
                 .containerRelativeFrame([.horizontal, .vertical]) { length, axis in
                     axis == .horizontal ? length * 0.88 : length * 0.56
                 }
@@ -154,15 +146,6 @@ private struct CompassScene: View {
     private static func detent(for offset: Double?) -> Int? {
         guard let offset, abs(offset) < 60 else { return nil }
         return Int((offset / 10).rounded(.towardZero))
-    }
-}
-
-/// An invisible, full-size hit area over the dial.
-private struct ReplayRippleButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        Circle()
-            .fill(.clear)
-            .contentShape(.circle)
     }
 }
 

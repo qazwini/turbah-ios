@@ -13,7 +13,6 @@ struct ARFeature {
         }
 
         @Shared(.selectedSite) var site
-        @Shared(.turbahDistance) var turbahDistance
         @Shared(.hapticsEnabled) var hapticsEnabled
 
         var availability: Availability = .checking
@@ -29,7 +28,7 @@ struct ARFeature {
             guard let location else { return nil }
             return ARPlacementTarget(
                 bearing: QiblaCalculator.bearing(from: location.coordinate, to: site.coordinate),
-                distance: turbahDistance
+                distance: ARPlacementTarget.turbahDistance
             )
         }
     }
@@ -40,7 +39,7 @@ struct ARFeature {
         case authorizationChanged(LocationAuthorization)
         case locationUpdated(LocationReading)
         case headingUpdated(HeadingReading)
-        case placementSettingsChanged
+        case siteChanged
         case placeAgainTapped
         case sceneEvent(ARSceneEvent)
     }
@@ -74,7 +73,7 @@ struct ARFeature {
                 guard state.isActive, state.availability == .ready else { return .none }
                 return .run { _ in await arScene.updateHeading(reading) }
 
-            case .placementSettingsChanged:
+            case .siteChanged:
                 guard state.availability == .ready else { return .none }
                 return .run { [target = state.placementTarget] _ in await arScene.updateTarget(target) }
 

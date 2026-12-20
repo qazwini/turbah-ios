@@ -8,7 +8,6 @@ struct CompassFeature {
         @Shared(.selectedSite) var site
         @Shared(.hapticsEnabled) var hapticsEnabled
         @Shared(.showsCompassDetails) var showsDetails
-        @Shared(.rippleStyle) var rippleStyle
 
         var authorization: LocationAuthorization = .notDetermined
         var isHeadingAvailable = true
@@ -59,8 +58,6 @@ struct CompassFeature {
         case locationUpdated(LocationReading)
         case headingUpdated(HeadingReading)
         case siteChanged
-        /// TEMPORARY: replays the ripple so styles can be compared without re-aligning.
-        case replayRippleTapped
     }
 
     @Dependency(\.date) var date
@@ -88,10 +85,6 @@ struct CompassFeature {
                 state.headingAccuracy = reading.accuracy
                 state.isUsingMagneticNorth = reading.trueHeading == nil
                 updateAlignment(&state)
-                return .none
-
-            case .replayRippleTapped:
-                state.alignedAt = date.now
                 return .none
 
             case .siteChanged:
