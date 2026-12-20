@@ -1,0 +1,165 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "CFBundleDisplayName" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تربة"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turbah"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turbah"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تربت"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turbah"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turbah"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turbah"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تربة"
+          }
+        }
+      }
+    },
+    "NSCameraUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يستخدم تطبيق تربة الكاميرا لوضع تربة افتراضية على أرضيتك باتجاه القبلة."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turbah uses the camera to place a virtual turbah on your floor, facing the Qibla."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turbah usa la cámara para colocar una turbah virtual en el suelo, orientada hacia la Qibla."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تربت از دوربین استفاده می‌کند تا یک مُهر مجازی رو به قبله روی زمین بگذارد."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turbah utilise l’appareil photo pour placer une turbah virtuelle sur le sol, orientée vers la Qibla."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turbah कैमरे का इस्तेमाल करके आपके फ़र्श पर क़िबला की ओर एक वर्चुअल तुरबह रखता है।"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turbah, zemininize Kıbleye bakan sanal bir turbah yerleştirmek için kamerayı kullanır."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تربة کیمرے کے ذریعے آپ کے فرش پر قبلہ رُخ ایک ورچوئل سجدہ گاہ رکھتی ہے۔"
+          }
+        }
+      }
+    },
+    "NSLocationWhenInUseUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يستخدم تطبيق تربة موقعك لحساب اتجاه القبلة من مكانك. لا يغادر موقعك جهازك أبدًا."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turbah uses your location to calculate the direction of the Qibla from where you are. Your location never leaves your device."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turbah usa tu ubicación para calcular la dirección de la Qibla desde donde estás. Tu ubicación nunca sale de tu dispositivo."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تربت از موقعیت مکانی شما برای محاسبهٔ جهت قبله از جایی که هستید استفاده می‌کند. موقعیت شما هرگز از دستگاهتان خارج نمی‌شود."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turbah utilise votre position pour calculer la direction de la Qibla depuis l’endroit où vous êtes. Votre position ne quitte jamais votre appareil."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turbah आपकी लोकेशन का इस्तेमाल करके आप जहाँ हैं वहाँ से क़िबला की दिशा निकालता है। आपकी लोकेशन कभी आपके डिवाइस से बाहर नहीं जाती।"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turbah, bulunduğunuz yerden Kıble yönünü hesaplamak için konumunuzu kullanır. Konumunuz cihazınızdan asla çıkmaz."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تربة آپ کا مقام استعمال کر کے آپ کی جگہ سے قبلہ کی سمت معلوم کرتی ہے۔ آپ کا مقام کبھی آپ کی ڈیوائس سے باہر نہیں جاتا۔"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

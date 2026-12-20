@@ -47,6 +47,9 @@ struct CompassStage: View, Animatable {
             isAligned: isAligned,
             site: site
         )
+        // A compass is geometry, not reading order: it must not mirror in right-to-left
+        // languages. (The readout overlay below still follows the user's language.)
+        .environment(\.layoutDirection, .leftToRight)
         .overlay {
             // Keep the readout inside the dial's inner ring, so long site names wrap instead of
             // running over the tick marks.

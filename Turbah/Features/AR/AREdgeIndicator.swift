@@ -14,6 +14,9 @@ struct AREdgeIndicator: View {
             .glassEffect(.regular, in: .circle)
             .frame(maxWidth: .infinity, alignment: turnRight ? .trailing : .leading)
             .padding(.horizontal)
+            // Left and right here are physical directions, so don't mirror in right-to-left
+            // languages.
+            .environment(\.layoutDirection, .leftToRight)
             .accessibilityLabel(turnRight ? "Turbah is to your right" : "Turbah is to your left")
     }
 }

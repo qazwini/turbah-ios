@@ -11,7 +11,7 @@ struct OptionsMenu: View {
     @Shared(.showsCompassDetails) private var showsCompassDetails
 
     var body: some View {
-        Menu("Options", systemImage: "gearshape") {
+        Menu("Options", systemImage: "gear") {
             if showsCompassOptions {
                 Toggle("Show Details", systemImage: "info.circle", isOn: Binding($showsCompassDetails))
             }
