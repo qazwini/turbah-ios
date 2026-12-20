@@ -1,0 +1,59 @@
+{
+  "_comment": "App Store listing text for each locale, uploaded by Tools/upload_listing.sh. Limits: name and subtitle 30 characters, keywords 100, promotional text 170, description 4000.",
+  "common": {
+    "supportUrl": "https://turbah.app/",
+    "marketingUrl": "https://turbah.app/",
+    "privacyPolicyUrl": "https://turbah.app/terms"
+  },
+  "locales": {
+    "ar-SA": {
+      "name": "تربة: القبلة في الواقع المعزز",
+      "subtitle": "يضع التربة لك!",
+      "keywords": "تربه,قبله,كعبة,مكة,حج,عمرة,صلاة,بوصلة,مسجد,شيعة,امام,حسين,كربلاء,النجف,زيارة,مسلم",
+      "whatsNew": "تصميم متجدد",
+      "description": "اعرف اتجاه القبلة بأروع طريقة ممكنة بأن تدع هذا التطبيق يضع التربة لك باستخدام الواقع المعزز! أو استخدم الطريقة التقليدية المملة لمعرفة القبلة...\n\nللملاحظات والاقتراحات: mmqazwini@yahoo.com"
+    },
+    "en-US": {
+      "name": "Turbah: AR Qibla Finder",
+      "subtitle": "Places your turbah for you!",
+      "keywords": "Kaaba,Kiblat,Mecca,Makkah,prayer,salah,namaz,compass,Shia,Karbala,Najaf,Hussain,shrine,ziyarat",
+      "whatsNew": "Refreshed design",
+      "description": "Find the Qibla in the coolest way possible by letting this app place your turbah for you using AR! Or use a boring old normal way of checking the Qibla...\n\nFeedback and suggestions: mmqazwini@yahoo.com"
+    },
+    "es-MX": {
+      "name": "Turbah: Qibla con RA",
+      "subtitle": "¡Coloca tu turbah por ti!",
+      "keywords": "Kaaba,Meca,oración,salat,brújula,musulmán,islam,chií,Kerbala,Nayaf,Husein,santuario,dirección",
+      "whatsNew": "Diseño renovado",
+      "description": "¡Encuentra la Qibla de la forma más genial posible dejando que esta app coloque tu turbah por ti con realidad aumentada! O usa la aburrida forma de siempre para ver la Qibla...\n\nComentarios y sugerencias: mmqazwini@yahoo.com"
+    },
+    "fr-FR": {
+      "name": "Turbah : Qibla en RA",
+      "subtitle": "Pose votre turbah pour vous !",
+      "keywords": "Kaaba,Mecque,prière,salat,boussole,musulman,islam,chiite,Karbala,Najaf,Hussein,sanctuaire",
+      "whatsNew": "Design repensé",
+      "description": "Trouvez la Qibla de la façon la plus cool possible en laissant cette app poser votre turbah pour vous grâce à la réalité augmentée ! Ou utilisez la bonne vieille méthode ennuyeuse pour vérifier la Qibla...\n\nCommentaires et suggestions : mmqazwini@yahoo.com"
+    },
+    "hi": {
+      "name": "Turbah: AR क़िबला फ़ाइंडर",
+      "subtitle": "आपका टुरबा आपके लिए रखे!",
+      "keywords": "काबा,मक्का,नमाज़,क़िबला,कंपास,शिया,कर्बला,नजफ़,हुसैन,दरगाह,qibla,kaaba,namaz,shia,compass",
+      "whatsNew": "नया डिज़ाइन",
+      "description": "इस ऐप को AR से आपका टुरबा आपके लिए रखने दें और सबसे शानदार अंदाज़ में क़िबला ढूँढें! या क़िबला देखने का वही पुराना, उबाऊ तरीका अपनाएँ...\n\nप्रतिक्रिया और सुझाव: mmqazwini@yahoo.com"
+    },
+    "tr": {
+      "name": "Turbah: AR Kıble Bulucu",
+      "subtitle": "Turbah'ınızı sizin için koyar!",
+      "keywords": "Kabe,Mekke,namaz,pusula,müslüman,islam,Şii,Kerbela,Necef,Hüseyin,türbe,yön,secde,mühür",
+      "whatsNew": "Yenilenmiş tasarım",
+      "description": "Bu uygulamanın artırılmış gerçeklikle turbah'ınızı sizin için koymasına izin vererek Kıbleyi mümkün olan en havalı şekilde bulun! Ya da Kıbleyi bulmanın sıkıcı, eski usul yolunu kullanın...\n\nGörüş ve önerileriniz için: mmqazwini@yahoo.com"
+    },
+    "ur-PK": {
+      "name": "تربت: اے آر قبلہ نما",
+      "subtitle": "آپ کی سجدہ گاہ آپ کے لیے رکھے!",
+      "keywords": "قبلہ,کعبہ,مکہ,نماز,قطب نما,شیعہ,کربلا,نجف,مشہد,روضہ,زیارت,امام,حسین,مسلمان",
+      "whatsNew": "نیا ڈیزائن",
+      "description": "اس ایپ کو اے آر کے ذریعے آپ کی سجدہ گاہ آپ کے لیے رکھنے دیں اور سب سے شاندار انداز میں قبلہ معلوم کریں! یا قبلہ دیکھنے کا وہی پرانا، بورنگ طریقہ استعمال کریں...\n\nآراء اور تجاویز: mmqazwini@yahoo.com"
+    }
+  }
+}

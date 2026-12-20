@@ -8,7 +8,7 @@ set -euo pipefail
 cd "${0:A:h}/.."
 version=${1:?usage: upload_screenshots.sh <version>}
 binary="${TMPDIR:-/tmp}/turbah-upload-screenshots"
-swiftc -O -o "$binary" Tools/Screenshots/ASC.swift Tools/Screenshots/Upload.swift
+swiftc -O -o "$binary" Tools/AppStore/ASC.swift Tools/Screenshots/Upload.swift
 for language locale in en en-US ar ar-SA; do
   "$binary" "$version" "$locale" \
     APP_IPHONE_67="Tools/Screenshots/Output/$language/iPhone 18 Pro Max" \

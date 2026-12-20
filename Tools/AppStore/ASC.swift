@@ -1,4 +1,4 @@
-// Minimal App Store Connect API client for the screenshot tools: signs a JWT with the API key
+// Minimal App Store Connect API client for the App Store tools: signs a JWT with the API key
 // and sends JSON requests.
 //
 // Needs ASC_KEY_ID and ASC_ISSUER_ID in the environment, and the key at
