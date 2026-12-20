@@ -10,6 +10,13 @@ struct ARStagedView: View {
     var body: some View {
         ZStack {
             FloorPhoto()
+            // A bright floor washes out the toolbar; a real camera image varies, but a staged
+            // one should read cleanly, so darken it toward the top.
+            LinearGradient(
+                stops: [.init(color: .black.opacity(0.55), location: 0), .init(color: .black.opacity(0.15), location: 0.3)],
+                startPoint: .top,
+                endPoint: .bottom
+            )
             ARStagedScene(stage: stage)
         }
         .ignoresSafeArea()

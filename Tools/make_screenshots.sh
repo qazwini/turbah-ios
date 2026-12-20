@@ -22,8 +22,6 @@ SHOTS=(
   "01-qibla|Face the Qibla from anywhere|-selectedSite kaaba -TurbahDemoHeading 52"
   "02-turbah|Place a turbah facing the Qibla|-selectedSite kaaba -TurbahDemoHeading 52 -TurbahScreenshotAR placed"
   "03-shrines|Turn toward the holy shrines|-selectedSite imamHussain -TurbahDemoHeading 42.1"
-  "04-guidance|Guided until you're facing the right way|-selectedSite kaaba -TurbahDemoHeading 52 -TurbahScreenshotAR turn"
-  "05-details|Bearing and distance at a glance|-selectedSite kaaba -TurbahDemoHeading 70 -showsCompassDetails <true/>"
 )
 
 udid_for() {

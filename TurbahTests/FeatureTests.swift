@@ -105,10 +105,10 @@ struct RootFeatureTests {
         store.exhaustivity = .off
         await store.send(.siteSelected(.imamHussain))
         await store.receive(\.compass.siteChanged)
-        await store.receive(\.ar.siteChanged)
         #expect(store.state.site == .imamHussain)
         #expect(store.state.compass.site == .imamHussain)
-        #expect(store.state.ar.site == .imamHussain)
+        // The turbah always faces the Qibla.
+        #expect(store.state.ar.site == .kaaba)
     }
 }
 

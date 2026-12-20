@@ -51,10 +51,7 @@ struct RootFeature {
 
             case let .siteSelected(site):
                 state.$site.withLock { $0 = site }
-                return .merge(
-                    .send(.compass(.siteChanged)),
-                    .send(.ar(.siteChanged))
-                )
+                return .send(.compass(.siteChanged))
 
             case let .locationEvent(.authorizationChanged(authorization)):
                 return .merge(

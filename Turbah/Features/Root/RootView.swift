@@ -13,14 +13,14 @@ struct RootView: View {
                         store: store.scope(state: \.compass, action: \.compass),
                         isActive: store.selectedTab == .compass && store.isSceneActive
                     )
-                    .toolbar { RootToolbar(store: store, showsCompassOptions: true) }
+                    .toolbar { RootToolbar(store: store, isCompass: true) }
                 }
             }
 
             Tab("Turbah", systemImage: "arkit", value: RootFeature.State.Tab.ar) {
                 NavigationStack {
                     ARContainerView(store: store.scope(state: \.ar, action: \.ar))
-                        .toolbar { RootToolbar(store: store, showsCompassOptions: false) }
+                        .toolbar { RootToolbar(store: store, isCompass: false) }
                 }
             }
         }
@@ -35,16 +35,20 @@ struct RootView: View {
 /// Toolbar shared by both tabs: the destination picker and the options menu.
 private struct RootToolbar: ToolbarContent {
     let store: StoreOf<RootFeature>
-    let showsCompassOptions: Bool
+    /// The compass tab picks which site to face; the Turbah tab always faces the Qibla, so it
+    /// has no site picker.
+    let isCompass: Bool
 
     var body: some ToolbarContent {
-        ToolbarItem(placement: .topBarLeading) {
-            SitePicker(selection: store.site) { site in
-                store.send(.siteSelected(site), animation: .smooth)
+        if isCompass {
+            ToolbarItem(placement: .topBarLeading) {
+                SitePicker(selection: store.site) { site in
+                    store.send(.siteSelected(site), animation: .smooth)
+                }
             }
         }
         ToolbarItem(placement: .topBarTrailing) {
-            OptionsMenu(showsCompassOptions: showsCompassOptions)
+            OptionsMenu(showsCompassOptions: isCompass)
         }
     }
 }

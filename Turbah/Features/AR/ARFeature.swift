@@ -12,8 +12,11 @@ struct ARFeature {
             case ready
         }
 
-        @Shared(.selectedSite) var site
         @Shared(.hapticsEnabled) var hapticsEnabled
+
+        /// A turbah is placed for prayer, so it always faces the Qibla, whichever site the
+        /// compass is showing.
+        var site: SacredSite { .kaaba }
 
         var availability: Availability = .checking
         var authorization: LocationAuthorization = .notDetermined
@@ -39,7 +42,6 @@ struct ARFeature {
         case authorizationChanged(LocationAuthorization)
         case locationUpdated(LocationReading)
         case headingUpdated(HeadingReading)
-        case siteChanged
         case placeAgainTapped
         case sceneEvent(ARSceneEvent)
     }
@@ -72,10 +74,6 @@ struct ARFeature {
             case let .headingUpdated(reading):
                 guard state.isActive, state.availability == .ready else { return .none }
                 return .run { _ in await arScene.updateHeading(reading) }
-
-            case .siteChanged:
-                guard state.availability == .ready else { return .none }
-                return .run { [target = state.placementTarget] _ in await arScene.updateTarget(target) }
 
             case .placeAgainTapped:
                 return .run { _ in await arScene.restart() }
