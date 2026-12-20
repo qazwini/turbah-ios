@@ -12,5 +12,6 @@ swiftc -O -o "$binary" Tools/AppStore/ASC.swift Tools/Screenshots/Upload.swift
 for language locale in en en-US ar ar-SA; do
   "$binary" "$version" "$locale" \
     APP_IPHONE_67="Tools/Screenshots/Output/$language/iPhone 18 Pro Max" \
-    APP_IPAD_PRO_3GEN_129="Tools/Screenshots/Output/$language/iPad Pro 13-inch (M5)"
+    APP_IPAD_PRO_3GEN_129="Tools/Screenshots/Output/$language/iPad Pro 13-inch (M5)" \
+    APP_IPHONE_DUO="Tools/Screenshots/Output/$language/iPhone Duo"
 done

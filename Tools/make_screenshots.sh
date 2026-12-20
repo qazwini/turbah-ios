@@ -1,6 +1,8 @@
 #!/bin/zsh
 # Makes every App Store screenshot, captioned, at Apple's sizes:
-#   iPhone 6.9" (iPhone 18 Pro Max) and iPad 13" (iPad Pro 13-inch).
+#   iPhone 6.9" (iPhone 18 Pro Max), iPad 13" (iPad Pro 13-inch) and iPhone Duo.
+# The iPhone Duo simulator must be open (Simulator › Device › Posture › Open) before running:
+# App Store screenshots show its large inner screen, and simctl can't move the hinge.
 # in English and Arabic. Output goes to Tools/Screenshots/Output/<language>/<device>/NN-name.png.
 #
 # Compass shots use simulated sensors. ARKit doesn't run in the simulator, so the AR shots use
@@ -15,7 +17,7 @@ FLOOR="$ROOT/Tools/Screenshots/floor.jpg"
 DERIVED="${TMPDIR:-/tmp}/turbah-screenshots"
 APP="$DERIVED/Build/Products/Debug-iphonesimulator/Turbah.app"
 BUNDLE=com.MMQ.Turbah
-DEVICES=("iPhone 18 Pro Max" "iPad Pro 13-inch (M5)")
+DEVICES=("iPhone 18 Pro Max" "iPad Pro 13-inch (M5)" "iPhone Duo")
 
 LANGUAGES=(en ar)
 
@@ -57,6 +59,9 @@ for device in "${DEVICES[@]}"; do
   xcrun simctl install "$udid" "$APP"
   xcrun simctl privacy "$udid" grant location "$BUNDLE"
   xcrun simctl privacy "$udid" grant camera "$BUNDLE"
+  # The Duo has two screens; capture the large inner one (LCD-1).
+  display=()
+  [[ $device == "iPhone Duo" ]] && display=(--display=LCD-1)
 
   # RealityKit takes a while to draw its first frame after an install; warm it up so the AR
   # shots don't come out without the turbah.
@@ -73,7 +78,11 @@ for device in "${DEVICES[@]}"; do
         -AppleLanguages "($language)" -AppleLocale "$language" \
         -TurbahDemoSensors YES -TurbahScreenshotFloor "$FLOOR" ${=args} >/dev/null
       sleep 7
-      xcrun simctl io "$udid" screenshot "$dir/raw/$name.png" >/dev/null 2>&1
+      xcrun simctl io "$udid" screenshot "${display[@]}" "$dir/raw/$name.png" >/dev/null 2>&1
+      if [[ $device == "iPhone Duo" ]] && (( $(magick "$dir/raw/$name.png" -format '%[fx:int(mean*1000)]' info:) < 5 )); then
+        echo "The iPhone Duo's inner screen is dark: open it in Simulator (Device › Posture › Open) and run again." >&2
+        exit 1
+      fi
       swift Tools/Screenshots/Compose.swift "$dir/raw/$name.png" "$dir/$name.png" "${CAPTIONS[$language:$name]}"
       # App Store Connect rejects screenshots with an alpha channel.
       magick "$dir/$name.png" -alpha off "$dir/$name.png"
